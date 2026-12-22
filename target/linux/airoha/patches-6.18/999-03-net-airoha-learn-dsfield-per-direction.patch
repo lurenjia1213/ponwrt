@@ -14,7 +14,7 @@ Subject: [PATCH] net: airoha: learn the DS field from each direction at bind tim
  #include <linux/jhash.h>
  #include <linux/seq_file.h>
  #include <linux/ipv6.h>
-@@ -1201,6 +1204,73 @@
+@@ -1201,6 +1204,73 @@ commit:
  static bool airoha_ppe_fin_data_skb(struct sk_buff *skb,
  				    const struct airoha_foe_entry *hwe);
  
@@ -88,12 +88,12 @@ Subject: [PATCH] net: airoha: learn the DS field from each direction at bind tim
  static void airoha_ppe_foe_insert_entry(struct airoha_ppe *ppe,
  					struct sk_buff *skb,
  					u32 hash, bool rx_wlan,
-@@ -1251,6 +1321,8 @@
- 				    AIROHA_FOE_IB1_BIND_PACKET_TYPE))
+@@ -1252,6 +1322,8 @@ static void airoha_ppe_foe_insert_entry(
  			continue;
  		if (!airoha_ppe_foe_compare_entry(e, hwe))
-+			continue;
-+		if (!airoha_ppe_bind_qos(e, skb))
  			continue;
++		if (!airoha_ppe_bind_qos(e, skb))
++			continue;
  
  		e->data.ib1 &= ~AIROHA_FOE_IB1_BIND_STATE;
+ 		e->data.ib1 |= FIELD_PREP(AIROHA_FOE_IB1_BIND_STATE,

@@ -30,7 +30,7 @@
  obj-$(CONFIG_NET_AIROHA_NPU) += airoha_npu.o
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -22,6 +22,7 @@
+@@ -21,6 +21,7 @@
  
  #include "airoha_regs.h"
  #include "airoha_eth.h"
@@ -38,7 +38,7 @@
  
  static const struct net_device_ops airoha_netdev_ops;
  
-@@ -4790,6 +4791,17 @@ static int airoha_probe(struct platform_
+@@ -4946,6 +4947,17 @@ static int airoha_probe(struct platform_
  		}
  	}
  
@@ -56,7 +56,7 @@
  	err = airoha_register_gdm_devices(eth);
  	if (err)
  		goto error_napi_stop;
-@@ -4797,6 +4809,7 @@ static int airoha_probe(struct platform_
+@@ -4953,6 +4965,7 @@ static int airoha_probe(struct platform_
  	return 0;
  
  error_napi_stop:
@@ -64,7 +64,7 @@
  	for (i = 0; i < ARRAY_SIZE(eth->qdma); i++) {
  		airoha_qdma_stop_napi(&eth->qdma[i]);
  		airoha_qdma_tx_cleanup(&eth->qdma[i]);
-@@ -4865,6 +4878,7 @@ static void airoha_remove(struct platfor
+@@ -5021,6 +5034,7 @@ static void airoha_remove(struct platfor
  		}
  		airoha_metadata_dst_free(port);
  	}
@@ -74,7 +74,7 @@
  	free_netdev(eth->napi_dev);
 --- a/drivers/net/ethernet/airoha/airoha_eth.h
 +++ b/drivers/net/ethernet/airoha/airoha_eth.h
-@@ -312,6 +312,10 @@ enum {
+@@ -314,6 +314,10 @@ enum {
  #define AIROHA_FOE_MAC_WDMA_BAND	BIT(11)
  #define AIROHA_FOE_MAC_WDMA_WCID	GENMASK(10, 0)
  
@@ -85,7 +85,7 @@
  struct airoha_foe_mac_info_common {
  	u16 vlan1;
  	u16 etype;
-@@ -716,6 +720,7 @@ struct airoha_ppe {
+@@ -726,6 +730,7 @@ struct airoha_ppe {
  	dma_addr_t foe_dma;
  
  	struct rhashtable l2_flows;
@@ -93,7 +93,7 @@
  
  	struct hlist_head *foe_flow;
  	u16 *foe_check_time;
-@@ -844,6 +849,8 @@ bool airoha_ppe_is_enabled(struct airoha
+@@ -854,6 +859,8 @@ bool airoha_ppe_is_enabled(struct airoha
  void airoha_ppe_check_skb(struct airoha_ppe_dev *dev, struct sk_buff *skb,
  			  u16 hash, bool rx_wlan);
  int airoha_ppe_setup_tc_block_cb(struct airoha_ppe_dev *dev, void *type_data);
@@ -104,7 +104,7 @@
  void airoha_ppe_init_upd_mem(struct airoha_gdm_dev *dev, const u8 *addr);
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -17,6 +17,7 @@
+@@ -16,6 +16,7 @@
  
  #include "airoha_regs.h"
  #include "airoha_eth.h"
@@ -112,7 +112,7 @@
  
  /* Serialize airoha_gdm_dev flags, QDMA pointer and PPE CPU port
   * configuration.
-@@ -305,11 +306,15 @@ static int airoha_ppe_get_wdma_info(stru
+@@ -309,11 +310,15 @@ static int airoha_ppe_get_wdma_info(stru
  	if (err)
  		return err;
  
@@ -128,7 +128,7 @@
  	info->bss = path->mtk_wdma.bss;
  	info->wcid = path->mtk_wdma.wcid;
  
-@@ -449,14 +454,46 @@ static int airoha_ppe_foe_entry_prepare(
+@@ -496,14 +501,46 @@ static int airoha_ppe_foe_entry_prepare(
  
  		if (!airoha_ppe_get_wdma_info(netdev, data->eth.h_dest,
  					      &info)) {
@@ -183,7 +183,7 @@
  		} else {
  			struct airoha_gdm_dev *dev = netdev_priv(netdev);
  			struct airoha_gdm_port *port;
-@@ -778,7 +815,10 @@ static void airoha_ppe_foe_flow_stats_up
+@@ -834,7 +871,10 @@ static void airoha_ppe_foe_flow_stats_up
  	}
  
  	pse_port = FIELD_GET(AIROHA_FOE_IB2_PSE_PORT, *ib2);
@@ -195,7 +195,7 @@
  		return;
  
  	airoha_ppe_foe_flow_stat_entry_reset(ppe, npu, index);
-@@ -1689,6 +1729,63 @@ int airoha_ppe_setup_tc_block_cb(struct
+@@ -1756,6 +1796,63 @@ int airoha_ppe_setup_tc_block_cb(struct
  	return err;
  }
  
@@ -259,7 +259,7 @@
  void airoha_ppe_check_skb(struct airoha_ppe_dev *dev, struct sk_buff *skb,
  			  u16 hash, bool rx_wlan)
  {
-@@ -1798,6 +1895,7 @@ int airoha_ppe_init(struct airoha_eth *e
+@@ -1865,6 +1962,7 @@ int airoha_ppe_init(struct airoha_eth *e
  	ppe->dev.priv = ppe;
  	ppe->eth = eth;
  	eth->ppe = ppe;

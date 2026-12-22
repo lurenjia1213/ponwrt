@@ -21,7 +21,7 @@ Signed-off-by: Ziwei Wu <wuziwei518@gmail.com>
 ---
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -422,6 +422,43 @@
+@@ -422,6 +422,43 @@ static int airoha_ppe_pon_select_flow(st
  	return 0;
  }
  
@@ -65,7 +65,7 @@ Signed-off-by: Ziwei Wu <wuziwei518@gmail.com>
  static int airoha_ppe_foe_entry_prepare(struct airoha_eth *eth,
  					struct airoha_foe_entry *hwe,
  					struct net_device *netdev, int type,
-@@ -430,11 +467,17 @@
+@@ -430,11 +467,17 @@ static int airoha_ppe_foe_entry_prepare(
  					struct airoha_gdm_dev **egress_dev)
  {
  	u32 qdata = FIELD_PREP(AIROHA_FOE_SHAPER_ID, 0x7f), ports_pad, val;
@@ -85,7 +85,7 @@ Signed-off-by: Ziwei Wu <wuziwei518@gmail.com>
  	memset(hwe, 0, sizeof(*hwe));
  	*egress_dev = NULL;
  
-@@ -467,8 +510,11 @@
+@@ -467,8 +510,11 @@ static int airoha_ppe_foe_entry_prepare(
  			int err;
  			u8 pse_port, channel, priority;
  
@@ -98,7 +98,7 @@ Signed-off-by: Ziwei Wu <wuziwei518@gmail.com>
  			*egress_dev = dev;
  
  			port = dev->port;
-@@ -487,8 +533,11 @@
+@@ -487,8 +533,11 @@ static int airoha_ppe_foe_entry_prepare(
  			if (test_bit(AIROHA_DEV_F_PON, &dev->flags)) {
  				err = airoha_ppe_pon_select_flow(dev, data,
  								 &pon_tag);
@@ -111,7 +111,7 @@ Signed-off-by: Ziwei Wu <wuziwei518@gmail.com>
  				channel = FIELD_GET(AIROHA_PON_QDMA_TCONT_MASK,
  						    pon_tag);
  			} else {
-@@ -522,6 +571,8 @@
+@@ -522,6 +571,8 @@ static int airoha_ppe_foe_entry_prepare(
  			smac_id = port->id;
  		}
  	}

@@ -18,7 +18,7 @@ conntrack entry restored both PPE directions within 3.4 seconds.
 
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -1200,6 +1200,9 @@
+@@ -1200,6 +1200,9 @@ static void airoha_ppe_foe_insert_entry(
  		if (!airoha_ppe_foe_compare_entry(e, hwe))
  			continue;
  

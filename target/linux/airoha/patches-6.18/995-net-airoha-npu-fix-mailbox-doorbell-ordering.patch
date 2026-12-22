@@ -8,7 +8,7 @@ Signed-off-by: czghzh <czghzh@users.noreply.github.com>
 ---
 --- a/drivers/net/ethernet/airoha/airoha_npu.c
 +++ b/drivers/net/ethernet/airoha/airoha_npu.c
-@@ -193,13 +193,14 @@ static int __airoha_npu_send_msg(struct
+@@ -196,13 +196,14 @@ static int __airoha_npu_send_msg(struct
  	spin_lock_bh(&core->lock);
  
  	memcpy(core->buf, data, len);
@@ -25,7 +25,7 @@ Signed-off-by: czghzh <czghzh@users.noreply.github.com>
  
  	ret = regmap_read_poll_timeout_atomic(npu->regmap,
  					      REG_CR_MBQ0_CTRL(3) + offset,
-@@ -209,8 +210,10 @@ static int __airoha_npu_send_msg(struct
+@@ -212,8 +213,10 @@ static int __airoha_npu_send_msg(struct
  		ret = -EINVAL;
  
  	/* Copy the trailing reply_len bytes of the response. */

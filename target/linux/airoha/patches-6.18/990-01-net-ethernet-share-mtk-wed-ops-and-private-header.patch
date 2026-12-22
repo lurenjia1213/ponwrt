@@ -40,7 +40,7 @@
  obj-$(CONFIG_NET_MEDIATEK_STAR_EMAC) += mtk_star_emac.o
 --- a/drivers/net/ethernet/mediatek/mtk_wed.c
 +++ b/drivers/net/ethernet/mediatek/mtk_wed.c
-@@ -2774,33 +2774,34 @@ mtk_wed_setup_tc(struct mtk_wed_device *
+@@ -2877,33 +2877,34 @@ mtk_wed_setup_tc(struct mtk_wed_device *
  	}
  }
  
@@ -98,7 +98,7 @@
  	struct device_node *eth_np = eth->dev->of_node;
  	struct platform_device *pdev;
  	struct mtk_wed_hw *hw;
-@@ -2820,8 +2821,6 @@ void mtk_wed_add_hw(struct device_node *
+@@ -2925,8 +2926,6 @@ void mtk_wed_add_hw(struct device_node *
  	if (IS_ERR(regs))
  		goto err_put_device;
  
@@ -107,7 +107,7 @@
  	mutex_lock(&hw_lock);
  
  	if (WARN_ON(hw_list[index]))
-@@ -2870,6 +2869,12 @@ void mtk_wed_add_hw(struct device_node *
+@@ -2975,6 +2974,12 @@ void mtk_wed_add_hw(struct device_node *
  	mtk_wed_hw_add_debugfs(hw);
  
  	hw_list[index] = hw;
@@ -120,7 +120,7 @@
  
  	mutex_unlock(&hw_lock);
  
-@@ -2887,9 +2892,7 @@ void mtk_wed_exit(void)
+@@ -2992,9 +2997,7 @@ void mtk_wed_exit(void)
  {
  	int i;
  
@@ -539,7 +539,7 @@
 +#endif
 --- a/include/linux/soc/mediatek/mtk_wed.h
 +++ b/include/linux/soc/mediatek/mtk_wed.h
-@@ -83,7 +83,7 @@ struct mtk_wed_buf {
+@@ -84,7 +84,7 @@ struct mtk_wed_buf {
  };
  
  struct mtk_wed_device {
@@ -548,7 +548,7 @@
  	const struct mtk_wed_ops *ops;
  	struct device *dev;
  	struct mtk_wed_hw *hw;
-@@ -228,13 +228,15 @@ struct mtk_wed_ops {
+@@ -240,13 +240,15 @@ struct mtk_wed_ops {
  };
  
  extern const struct mtk_wed_ops __rcu *mtk_soc_wed_ops;
@@ -565,7 +565,7 @@
  	rcu_read_lock();
  	dev->ops = rcu_dereference(mtk_soc_wed_ops);
  	if (dev->ops)
-@@ -251,7 +253,7 @@ mtk_wed_device_attach(struct mtk_wed_dev
+@@ -263,7 +265,7 @@ mtk_wed_device_attach(struct mtk_wed_dev
  
  static inline bool mtk_wed_get_rx_capa(struct mtk_wed_device *dev)
  {
@@ -574,7 +574,7 @@
  	if (dev->version == 3)
  		return dev->wlan.hw_rro;
  
-@@ -263,14 +265,14 @@ static inline bool mtk_wed_get_rx_capa(s
+@@ -275,14 +277,14 @@ static inline bool mtk_wed_get_rx_capa(s
  
  static inline bool mtk_wed_is_amsdu_supported(struct mtk_wed_device *dev)
  {

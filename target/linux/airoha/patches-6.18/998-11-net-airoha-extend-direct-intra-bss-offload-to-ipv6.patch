@@ -10,10 +10,9 @@ Reject extension headers and control ports before creating candidates.
 Expose compressed IPv6 tuples and both source MAC selectors in debugfs.
 
 ---
-diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/airoha/airoha_ppe.c
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -1527,6 +1527,7 @@
+@@ -1527,6 +1527,7 @@ static inline bool airoha_intra_slot_mat
  
  struct airoha_intra_key {
  	u32 addr[2];
@@ -21,7 +20,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	u16 port[2];
  	u8 family;
  	u8 protocol;
-@@ -1557,23 +1558,50 @@
+@@ -1557,24 +1558,51 @@ struct airoha_intra_flow {
  	unsigned long active_jiffies;
  };
  
@@ -51,7 +50,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	    !is_valid_ether_addr(eth->h_source) ||
  	    !is_valid_ether_addr(eth->h_dest) ||
  	    ether_addr_equal(eth->h_source, eth->h_dest))
-+		return false;
+ 		return false;
 +	if (eth->h_proto == htons(ETH_P_IPV6)) {
 +		ip6 = skb_header_pointer(skb, ETH_HLEN, sizeof(ip6buf), &ip6buf);
 +		if (!ip6 || ip6->version != 6 || ip6->nexthdr != IPPROTO_TCP ||
@@ -71,10 +70,11 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
 +		goto tcp_header;
 +	}
 +	if (eth->h_proto != htons(ETH_P_IP))
- 		return false;
++		return false;
  	ip = skb_header_pointer(skb, ETH_HLEN, sizeof(ipbuf), &ipbuf);
  	if (!ip || ip->version != 4 || ip->ihl != 5 ||
-@@ -1596,23 +1624,25 @@
+ 	    ip->protocol != IPPROTO_TCP || ip_is_fragment(ip))
+@@ -1596,23 +1624,25 @@ static bool airoha_intra_parse(struct sk
  	if (length < sizeof(*ip) + sizeof(*tcp) ||
  	    length > skb->len - ETH_HLEN)
  		return false;
@@ -106,7 +106,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	packet->key.protocol = IPPROTO_TCP;
  	ether_addr_copy(packet->mac[dir], eth->h_source);
  	ether_addr_copy(packet->mac[dir ^ 1], eth->h_dest);
-@@ -1644,6 +1674,15 @@
+@@ -1644,6 +1674,15 @@ static bool airoha_intra_tuple(const str
  			       unsigned int dir,
  			       const struct airoha_foe_entry *entry)
  {
@@ -122,7 +122,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	return FIELD_GET(AIROHA_FOE_IB1_BIND_PACKET_TYPE, entry->ib1) ==
  		PPE_PKT_TYPE_IPV4_HNAPT &&
  	       !(entry->ib1 & AIROHA_FOE_IB1_BIND_UDP) &&
-@@ -1762,6 +1801,7 @@
+@@ -1762,6 +1801,7 @@ static int airoha_intra_template(struct
  	struct airoha_gdm_dev *egress;
  	struct airoha_flow_data data = {};
  	unsigned int peer = dir ^ 1;
@@ -130,7 +130,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	int err;
  
  	ether_addr_copy(data.eth.h_source, flow->meta.mac[dir]);
-@@ -1773,11 +1813,25 @@
+@@ -1773,11 +1813,25 @@ static int airoha_intra_template(struct
  	    !airoha_wed_is_active(ppe->eth, info.idx))
  		return -EINVAL;
  	err = airoha_ppe_foe_entry_prepare(ppe->eth, entry, skb->dev,
@@ -156,7 +156,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	entry->ipv4.ib2 &= ~AIROHA_FOE_IB2_FAST_PATH;
  	entry->ipv4.orig_tuple.src_ip = flow->key.addr[dir];
  	entry->ipv4.orig_tuple.dest_ip = flow->key.addr[peer];
-@@ -1841,8 +1895,10 @@
+@@ -1841,8 +1895,10 @@ static void airoha_intra_observe(struct
  		goto unlock;
  	}
  	flow = kzalloc(sizeof(*flow), GFP_ATOMIC);
@@ -168,7 +168,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_ppe.c b/drivers/net/ethernet/air
  	flow->key = packet.key;
  	flow->meta = normalized;
  	flow->slot[0] = AIROHA_INTRA_NO_SLOT;
-@@ -2053,8 +2109,19 @@
+@@ -2053,8 +2109,19 @@ static int airoha_intra_show(struct seq_
  			__be32 source = htonl(flow->key.addr[0]);
  			__be32 dest = htonl(flow->key.addr[1]);
  

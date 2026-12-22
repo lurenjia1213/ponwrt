@@ -8,7 +8,7 @@ Routed entries keep their existing TTL decrement bit.
 
 --- a/drivers/net/ethernet/airoha/airoha_ppe.c
 +++ b/drivers/net/ethernet/airoha/airoha_ppe.c
-@@ -1444,6 +1444,10 @@
+@@ -1437,6 +1437,10 @@ static int airoha_ppe_flow_offload_repla
  		return err;
  	}
  

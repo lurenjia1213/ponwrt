@@ -7,7 +7,6 @@ unchanged. Program the WRED bands and moderate drop probabilities before
 enabling hardware WRED for AN7581 QDMA0 SRAM pools.
 
 ---
-diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/airoha/airoha_regs.h
 --- a/drivers/net/ethernet/airoha/airoha_regs.h
 +++ b/drivers/net/ethernet/airoha/airoha_regs.h
 @@ -810,6 +810,9 @@
@@ -35,10 +34,9 @@ diff --git a/drivers/net/ethernet/airoha/airoha_regs.h b/drivers/net/ethernet/ai
  #define TXQ_CNGST_CFG_TRIGGER		BIT(18)
  #define TXQ_CNGST_PACKET_TRIGGER	BIT(17)
  #define TXQ_CNGST_TIME_TRIGGER		BIT(16)
-diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/airoha/airoha_eth.c
 --- a/drivers/net/ethernet/airoha/airoha_eth.c
 +++ b/drivers/net/ethernet/airoha/airoha_eth.c
-@@ -1757,13 +1757,14 @@
+@@ -1757,13 +1757,14 @@ static void airoha_qdma_init_lan_sram_co
  	if (num_desc < 0x200)
  		return;
  
@@ -59,7 +57,7 @@ diff --git a/drivers/net/ethernet/airoha/airoha_eth.c b/drivers/net/ethernet/air
  	}
  
  	/* Small inherited channel thresholds drop 2.5G-to-1G bursts early.
-@@ -1779,11 +1780,17 @@
+@@ -1779,11 +1780,17 @@ static void airoha_qdma_init_lan_sram_co
  			       FIELD_PREP(TXQ_CNGST_MIN_THR_MASK, thresholds[i].min >> 1));
  	}
  
