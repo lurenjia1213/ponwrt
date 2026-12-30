@@ -401,7 +401,7 @@ Signed-off-by: PonWrt Project
  	.sndbuf_expand = bpf_tcp_ca_sndbuf_expand,
 --- a/net/ipv4/tcp.c
 +++ b/net/ipv4/tcp.c
-@@ -3483,6 +3483,7 @@ int tcp_disconnect(struct sock *sk, int
+@@ -3491,6 +3491,7 @@ int tcp_disconnect(struct sock *sk, int
  	tp->rx_opt.num_sacks = 0;
  	tp->rcv_ooopack = 0;
  	tp->rcv_collapse_credit = 0;
@@ -409,7 +409,7 @@ Signed-off-by: PonWrt Project
  
  
  	/* Clean up fastopen related fields */
-@@ -4270,6 +4271,8 @@ void tcp_get_info(struct sock *sk, struc
+@@ -4278,6 +4279,8 @@ void tcp_get_info(struct sock *sk, struc
  		info->tcpi_options |= TCPI_OPT_ECN;
  	if (tp->ecn_flags & TCP_ECN_SEEN)
  		info->tcpi_options |= TCPI_OPT_ECN_SEEN;
@@ -4383,9 +4383,9 @@ Signed-off-by: PonWrt Project
  	    /* Protocol state mandates a one-time immediate ACK */
 --- a/net/ipv4/tcp_minisocks.c
 +++ b/net/ipv4/tcp_minisocks.c
-@@ -505,6 +505,8 @@ void tcp_ca_openreq_child(struct sock *s
- 	u32 ca_key = dst_metric(dst, RTAX_CC_ALGO);
- 	bool ca_got_dst = false;
+@@ -507,6 +507,8 @@ void tcp_ca_openreq_child(struct sock *s
+ 
+ 	icsk->icsk_ca_initialized = 0;
  
 +	tcp_set_ecn_low_from_dst(sk, dst);
 +
@@ -4474,7 +4474,7 @@ Signed-off-by: PonWrt Project
  	return min_t(u32, tso_segs, sk->sk_gso_max_segs);
  }
  
-@@ -2919,6 +2943,7 @@ static bool tcp_write_xmit(struct sock *
+@@ -2924,6 +2948,7 @@ static bool tcp_write_xmit(struct sock *
  			skb_set_delivery_time(skb, tp->tcp_wstamp_ns, SKB_CLOCK_MONOTONIC);
  			list_move_tail(&skb->tcp_tsorted_anchor, &tp->tsorted_sent_queue);
  			tcp_init_tso_segs(skb, mss_now);
@@ -4482,7 +4482,7 @@ Signed-off-by: PonWrt Project
  			goto repair; /* Skip network transmission */
  		}
  
-@@ -3131,6 +3156,7 @@ void tcp_send_loss_probe(struct sock *sk
+@@ -3136,6 +3161,7 @@ void tcp_send_loss_probe(struct sock *sk
  	if (WARN_ON(!skb || !tcp_skb_pcount(skb)))
  		goto rearm_timer;
  
